@@ -1,5 +1,10 @@
-# Publica o app Vite em contracheque-analyzer no GitHub Pages.
-# Depois do primeiro deploy: Repo → Settings → Pages → Source: GitHub Actions.
+# Build do app em contracheque-analyzer e publicação no branch gh-pages.
+#
+# Depois do primeiro deploy bem-sucedido:
+# Repositório → Settings → Pages → Build and deployment → Source: "Deploy from a branch"
+# Branch: gh-pages, pasta: / (root)
+#
+# URL do site: https://<usuario>.github.io/<nome-do-repo>/
 name: Deploy GitHub Pages
 
 on:
@@ -8,19 +13,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,9 +39,9 @@ jobs:
           npm ci
           npm run build
 
-      - uses: actions/upload-pages-artifact@v3
+      - name: Publish to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: contracheque-analyzer/dist
-
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: contracheque-analyzer/dist
+          force_orphan: true
